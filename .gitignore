@@ -1,0 +1,29 @@
+# Root
+.env
+.env.*
+!.env.example
+.venv/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Python / backend
+backend/.venv/
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/__pycache__/
+backend/**/*.pyc
+backend/.pytest_cache/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/backend/*.db
+frontend/.vscode/
+/backend/*.db

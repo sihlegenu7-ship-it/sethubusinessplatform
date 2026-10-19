@@ -1,0 +1,16 @@
+<svg width="1200" height="1500" viewBox="0 0 1200 1500" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Soft glam look placeholder</title>
+  <desc id="desc">Placeholder image for a soft glam beauty look.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#fdf2f8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#bg)"/>
+  <circle cx="600" cy="420" r="210" fill="#f3d7c4"/>
+  <path d="M390 520c50-160 170-250 410-220 170 20 280 120 290 300 10 180-40 290-180 370H430c-130-80-170-200-170-320 0-50 10-90 30-130Z" fill="#f5d0a8"/>
+  <path d="M440 370c55-115 155-170 250-170 140 0 260 100 290 250-140-50-190-20-260 20-70 40-100 90-180 170-30-40-60-120 0-270Z" fill="#6f4e37"/>
+  <rect x="250" y="1050" width="700" height="220" rx="36" fill="#f9e7ef"/>
+  <text x="600" y="1325" fill="#4c2d2d" font-size="72" font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">Soft glam</text>
+</svg>

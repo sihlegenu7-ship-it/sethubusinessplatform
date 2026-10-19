@@ -1,0 +1,17 @@
+<svg width="1200" height="1500" viewBox="0 0 1200 1500" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Signature wig look placeholder</title>
+  <desc id="desc">A simple placeholder illustration for a beauty portfolio look.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#fdf2f8"/>
+      <stop offset="100%" stop-color="#f5f3ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#bg)"/>
+  <circle cx="600" cy="420" r="220" fill="#f7d7c7"/>
+  <path d="M380 470c30-190 160-300 410-260 220 40 310 220 290 420-20 190-70 300-170 370H420c-110-90-170-240-170-360 0-80 10-130 30-170Z" fill="#f4d5ff"/>
+  <path d="M530 310c40-80 120-130 210-120 90 10 170 90 180 180-30-25-50-45-90-55-70-20-130-10-180 40-50 50-60 80-120 150-20-40-20-120 0-195Z" fill="#2a1b38"/>
+  <path d="M440 830h320c120 0 220 100 220 220v170H220V1050c0-120 100-220 220-220Z" fill="#fff7fb"/>
+  <rect x="250" y="1060" width="700" height="180" rx="32" fill="#e9d5ff"/>
+  <text x="600" y="1330" fill="#3c2a4d" font-size="76" font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">Look placeholder</text>
+</svg>
