@@ -4,8 +4,8 @@ import { useRouter } from 'vue-router'
 import { fetchHealthStatus } from '../services/api'
 
 const router = useRouter()
-const health = ref<{ status: string; message: string } | null>(null)
 const error = ref<string | null>(null)
+const WELCOME_MESSAGE = 'Welcome to Sethu’s Studio — your beauty, your style.'
 
 const featuredLooks = [
   {
@@ -19,8 +19,9 @@ const featuredLooks = [
 ]
 
 onMounted(async () => {
+  // The call also wakes a sleeping backend early, before the visitor starts booking.
   try {
-    health.value = await fetchHealthStatus()
+    await fetchHealthStatus()
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'The backend could not be reached.'
   }
@@ -61,7 +62,7 @@ onMounted(async () => {
           <v-alert
             :type="error ? 'error' : 'success'"
             variant="tonal"
-            :text="error ?? health?.message ?? 'Checking backend connection...'
+            :text="error ?? WELCOME_MESSAGE
             "
             rounded="lg"
           ></v-alert>

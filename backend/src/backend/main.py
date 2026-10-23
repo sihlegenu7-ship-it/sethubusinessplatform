@@ -26,6 +26,8 @@ if settings.is_production:
         raise RuntimeError("In production ADMIN_PASSWORD needs 12+ characters and SECRET_KEY 32+ characters.")
     if all("localhost" in origin or "127.0.0.1" in origin for origin in settings.cors_origin_list):
         logging.warning("CORS_ORIGINS only allows local origins; set it to the public frontend URL.")
+    if settings.database_url.startswith("sqlite"):
+        logging.warning("Using SQLite in production: data only persists if the file is on persistent storage.")
 
 app = FastAPI(
     title=settings.app_name,

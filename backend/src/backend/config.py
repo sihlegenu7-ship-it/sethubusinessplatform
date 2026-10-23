@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_SECRET_KEY = "change-me-in-production"
@@ -25,6 +25,16 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=False,
     )
+
+    @field_validator("database_url")
+    @classmethod
+    def normalise_database_url(cls, value: str) -> str:
+        # Dashboards often add stray whitespace; some providers use the "postgres://" scheme,
+        # which SQLAlchemy does not accept.
+        value = value.strip()
+        if value.startswith("postgres://"):
+            value = "postgresql://" + value[len("postgres://"):]
+        return value
 
     def uses_default_credentials(self) -> bool:
         return self.secret_key == DEFAULT_SECRET_KEY or self.admin_password == DEFAULT_ADMIN_PASSWORD

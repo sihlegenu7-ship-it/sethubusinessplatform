@@ -1,20 +1,22 @@
 # Render Blueprint for the FastAPI backend (free web service).
-# Demo database: a fresh SQLite file created on each start. Render's free filesystem is
-# ephemeral, so bookings made in the demo are lost on redeploy, restart or spin-down.
+# Bookings are stored in Neon Free PostgreSQL: set DATABASE_URL in the Render dashboard
+# (never in this file). Render's own filesystem is temporary on the free plan.
 services:
   - type: web
     name: sethus-studio-api
     runtime: python
     plan: free
+    region: frankfurt
     rootDir: backend
     buildCommand: uv sync --locked
+    # Single free instance, so running migrations at start cannot race another instance.
     startCommand: uv run alembic upgrade head && uv run uvicorn backend.main:app --app-dir src --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
       - key: ENVIRONMENT
         value: production
       - key: DATABASE_URL
-        value: sqlite:///./demo.db
+        sync: false
       - key: SECRET_KEY
         generateValue: true
       - key: ADMIN_PASSWORD

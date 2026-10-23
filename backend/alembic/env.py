@@ -1,6 +1,6 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import engine_from_config, pool, text
 
 from alembic import context
 
@@ -9,8 +9,13 @@ from backend.database import Base
 
 settings = get_settings()
 
+# Alembic's default version column is VARCHAR(32), but some revision ids here are longer.
+# SQLite ignores the length; PostgreSQL enforces it, so the column is widened there.
+VERSION_NUM_LENGTH = 128
+
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.database_url)
+# The config file parser treats "%" as interpolation, so escape it (e.g. URL-encoded passwords).
+config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
@@ -47,6 +52,26 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+def ensure_version_table_width(connection) -> None:
+    """Create or widen alembic_version on PostgreSQL before Alembic records a revision."""
+    if connection.dialect.name != "postgresql":
+        return
+    connection.execute(text(
+        f"CREATE TABLE IF NOT EXISTS alembic_version (version_num VARCHAR({VERSION_NUM_LENGTH}) NOT NULL, "
+        "CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))"
+    ))
+    current_length = connection.execute(text(
+        "SELECT character_maximum_length FROM information_schema.columns "
+        "WHERE table_schema = current_schema() AND table_name = 'alembic_version' AND column_name = 'version_num'"
+    )).scalar()
+    # Only alter an existing narrower column, so normal starts take no table lock.
+    if current_length is not None and current_length < VERSION_NUM_LENGTH:
+        connection.execute(text(
+            f"ALTER TABLE alembic_version ALTER COLUMN version_num TYPE VARCHAR({VERSION_NUM_LENGTH})"
+        ))
+    connection.commit()
+
+
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode.
 
@@ -61,6 +86,7 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
+        ensure_version_table_width(connection)
         context.configure(
             connection=connection, target_metadata=target_metadata
         )
