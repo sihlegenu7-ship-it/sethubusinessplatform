@@ -110,6 +110,9 @@ function getStatusLabel(status: string): string {
                   label="Booking Reference"
                   placeholder="e.g., APPT-20261011-A7K2"
                   hint="You received this reference when you made your booking"
+                  autocapitalize="characters"
+                  autocorrect="off"
+                  spellcheck="false"
                   required
                   :disabled="loading"
                 />
@@ -124,6 +127,7 @@ function getStatusLabel(status: string): string {
                   v-model="email"
                   label="Email (optional)"
                   type="email"
+                  autocomplete="email"
                   :disabled="loading"
                 />
               </v-col>
@@ -132,6 +136,8 @@ function getStatusLabel(status: string): string {
                 <v-text-field
                   v-model="phone"
                   label="Phone (optional)"
+                  type="tel"
+                  autocomplete="tel"
                   placeholder="+27 123 456 7890"
                   :disabled="loading"
                 />

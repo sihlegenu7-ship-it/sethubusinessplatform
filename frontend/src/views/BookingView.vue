@@ -329,10 +329,10 @@ function describeBookingError(err: unknown): string {
           <v-form @submit.prevent="submitBooking">
             <v-row dense>
               <v-col cols="12" md="6">
-                <v-text-field v-model="form.first_name" label="First name" required />
+                <v-text-field v-model="form.first_name" label="First name" autocomplete="given-name" required />
               </v-col>
               <v-col cols="12" md="6">
-                <v-text-field v-model="form.last_name" label="Last name" required />
+                <v-text-field v-model="form.last_name" label="Last name" autocomplete="family-name" required />
               </v-col>
 
               <v-col cols="12" md="6">
@@ -340,6 +340,7 @@ function describeBookingError(err: unknown): string {
                   v-model="form.phone"
                   label="Phone"
                   type="tel"
+                  autocomplete="tel"
                   :rules="[phoneFormatRule]"
                   :error-messages="showContactError ? [CONTACT_REQUIRED_MESSAGE] : []"
                 />
@@ -349,6 +350,7 @@ function describeBookingError(err: unknown): string {
                   v-model="form.email"
                   label="Email"
                   type="email"
+                  autocomplete="email"
                   :rules="[emailFormatRule]"
                   :error-messages="showContactError ? [CONTACT_REQUIRED_MESSAGE] : []"
                 />

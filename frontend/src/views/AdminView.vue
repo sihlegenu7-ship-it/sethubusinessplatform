@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useDisplay } from 'vuetify'
 import { ApiError, getAppointments, updateAppointment, type Appointment } from '../services/api'
 import { useAdminStore } from '../stores/adminStore'
 
 const router = useRouter()
+const { xs } = useDisplay()
 const { logout } = useAdminStore()
 
 const appointments = ref<Appointment[]>([])
@@ -55,6 +57,10 @@ function formatDate(value: string): string {
   })
 }
 
+function formatTime(value: string): string {
+  return value.slice(0, 5)
+}
+
 function handleLogout() {
   logout()
   router.push('/admin/login')
@@ -65,7 +71,7 @@ function handleLogout() {
   <v-container class="py-8">
     <v-row justify="center">
       <v-col cols="12" md="10" lg="9">
-        <div class="d-flex justify-space-between align-center mb-6">
+        <div class="d-flex flex-wrap justify-space-between align-center ga-3 mb-6">
           <div>
             <p class="text-overline mb-1 text-primary">Sethu's Studio</p>
             <h1 class="text-h4 font-weight-bold mb-0">Incoming bookings</h1>
@@ -85,26 +91,40 @@ function handleLogout() {
                 <v-avatar color="primary" variant="tonal">{{ appointment.id }}</v-avatar>
               </template>
 
-              <v-list-item-title>
+              <v-list-item-title class="text-wrap">
                 {{ appointment.customer?.first_name }} {{ appointment.customer?.last_name }}
               </v-list-item-title>
-              <v-list-item-subtitle>
-                {{ appointment.service?.name }} • {{ formatDate(appointment.appointment_date) }} at {{ appointment.start_time }}
-              </v-list-item-subtitle>
-              <v-list-item-subtitle v-if="appointment.look" class="mt-1">
+              <!-- Plain text rather than list subtitles, so details wrap instead of being cut off on phones. -->
+              <div class="text-body-2 text-medium-emphasis">
+                {{ appointment.service?.name }} • {{ formatDate(appointment.appointment_date) }} at {{ formatTime(appointment.start_time) }}
+              </div>
+              <div v-if="appointment.look" class="text-body-2 text-medium-emphasis mt-1">
                 Look: {{ appointment.look.title }}
-              </v-list-item-subtitle>
-              <v-list-item-subtitle v-if="appointment.notes" class="mt-1">
+              </div>
+              <div v-if="appointment.notes" class="text-body-2 text-medium-emphasis mt-1">
                 Notes: {{ appointment.notes }}
-              </v-list-item-subtitle>
+              </div>
 
-              <template #append>
+              <!-- Phones: status control below the details, at a comfortable width. -->
+              <v-select
+                v-if="xs"
+                :model-value="appointment.status"
+                :items="statusOptions"
+                :aria-label="`Status for ${appointment.reference ?? 'booking ' + appointment.id}`"
+                density="comfortable"
+                hide-details
+                class="mt-3 status-select"
+                @update:model-value="(newValue) => changeStatus(appointment.id, newValue as Appointment['status'])"
+              />
+
+              <template v-if="!xs" #append>
                 <v-select
                   :model-value="appointment.status"
                   :items="statusOptions"
-                  density="compact"
+                  :aria-label="`Status for ${appointment.reference ?? 'booking ' + appointment.id}`"
+                  density="comfortable"
                   hide-details
-                  style="max-width: 180px"
+                  class="status-select"
                   @update:model-value="(newValue) => changeStatus(appointment.id, newValue as Appointment['status'])"
                 />
               </template>
@@ -119,3 +139,10 @@ function handleLogout() {
     </v-row>
   </v-container>
 </template>
+
+<style scoped>
+.status-select {
+  width: 180px;
+  max-width: 100%;
+}
+</style>

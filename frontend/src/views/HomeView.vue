@@ -51,7 +51,15 @@ onMounted(async () => {
             <v-col v-for="look in featuredLooks" :key="look.title" cols="12" sm="6">
               <v-card class="rounded-xl overflow-hidden home-feature-card" elevation="1">
                 <div class="home-feature-image bg-grey-lighten-3" style="height: 260px; overflow: hidden;">
-                  <img :src="look.image" :alt="`${look.title} preview`" style="width: 100%; height: 100%; object-fit: cover; object-position: center 18%;" />
+                  <img
+                    :src="look.image"
+                    :alt="`${look.title} preview`"
+                    width="1170"
+                    height="1443"
+                    loading="lazy"
+                    decoding="async"
+                    style="width: 100%; height: 100%; object-fit: cover; object-position: center 18%;"
+                  />
                 </div>
               </v-card>
             </v-col>

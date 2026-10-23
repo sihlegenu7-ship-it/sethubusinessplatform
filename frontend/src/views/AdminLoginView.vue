@@ -42,6 +42,7 @@ async function handleLogin() {
               v-model="password"
               label="Password"
               type="password"
+              autocomplete="current-password"
               required
               class="mb-6"
             />

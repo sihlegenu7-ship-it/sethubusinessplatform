@@ -35,12 +35,12 @@ function formatPrice(value: string): string {
   <v-container class="py-8">
     <v-row justify="center">
       <v-col cols="12" md="10" lg="8">
-        <div class="d-flex justify-space-between align-center mb-6">
+        <div class="d-flex flex-column flex-sm-row justify-space-between align-sm-center ga-3 mb-6">
           <div>
             <p class="text-overline mb-1 text-primary">Sethu's Studio</p>
             <h1 class="text-h4 font-weight-bold mb-0">Beauty services</h1>
           </div>
-          <v-btn color="primary" @click="router.push('/book')">Book an Appointment</v-btn>
+          <v-btn color="primary" class="align-self-stretch align-self-sm-center" @click="router.push('/book')">Book an Appointment</v-btn>
         </div>
 
         <v-alert v-if="error" type="error" variant="tonal" class="mb-4" :text="error" />

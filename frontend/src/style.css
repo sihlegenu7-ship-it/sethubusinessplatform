@@ -6,6 +6,12 @@ html, body, #app {
   font-family: 'Inter', 'Segoe UI', sans-serif;
 }
 
+html {
+  /* Stop iOS Safari enlarging text when the phone is turned sideways. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   color: #1f2937;
 }
@@ -16,4 +22,11 @@ body {
 
 .v-application {
   background: #fff7fb;
+}
+
+/* Comfortable touch targets (about 44px) on phones and tablets. */
+@media (pointer: coarse) {
+  .v-btn:not(.v-btn--icon) {
+    min-height: 44px;
+  }
 }
