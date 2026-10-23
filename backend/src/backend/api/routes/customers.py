@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.auth import require_admin
 from backend.database import get_db
 from backend.models.core import Customer
 from backend.schemas.customer import CustomerCreate, CustomerRead, CustomerUpdate
 
-router = APIRouter(prefix="/api", tags=["customers"])
+router = APIRouter(prefix="/api", tags=["customers"], dependencies=[Depends(require_admin)])
 
 
 @router.get("/customers", response_model=list[CustomerRead])

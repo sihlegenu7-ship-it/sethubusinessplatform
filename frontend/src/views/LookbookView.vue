@@ -30,7 +30,7 @@ function formatPrice(value: string | number | null | undefined): string {
 function bookLook(look: Look) {
   const bookingTarget = {
     name: 'book' as const,
-    query: { look: look.title },
+    query: { look: String(look.id) },
   }
 
   if (look.service_id) {

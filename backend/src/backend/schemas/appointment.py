@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .customer import CustomerRead
+from .customer import CustomerContactInput, CustomerRead
 from .service import ServiceRead
 
 
@@ -35,13 +35,23 @@ class AppointmentUpdate(BaseModel):
     status: AppointmentStatus | None = None
 
 
+class LookSummary(BaseModel):
+    id: int
+    title: str
+    image_url: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class AppointmentRead(AppointmentBase):
     id: int
     reference: str | None = None
+    look_id: int | None = None
     created_at: datetime
     updated_at: datetime
     customer: CustomerRead | None = None
     service: ServiceRead | None = None
+    look: LookSummary | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -57,3 +67,24 @@ class AppointmentLookup(BaseModel):
     customer_last_name: str
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class BookingCreate(CustomerContactInput):
+    """Public booking request: customer details and appointment in one submission."""
+
+    service_id: int = Field(..., gt=0)
+    look_id: int | None = Field(default=None, gt=0)
+    appointment_date: date
+    start_time: time
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class BookingConfirmation(BaseModel):
+    """Customer-facing booking confirmation - no other customers' data or admin fields."""
+
+    reference: str
+    service_name: str
+    look_title: str | None = None
+    appointment_date: date
+    start_time: time
+    status: AppointmentStatus

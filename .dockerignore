@@ -1,0 +1,17 @@
+# Compose builds from ./backend and ./frontend, each with its own .dockerignore.
+# This file protects a build that uses the repository root as its context.
+.git/
+**/.env
+**/.env.*
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/*.backup*
+**/.venv/
+**/__pycache__/
+**/node_modules/
+**/dist/
+**/.vite/
+**/*.log
+.vscode/
+.claude/

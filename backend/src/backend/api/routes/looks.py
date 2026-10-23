@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.auth import require_admin
 from backend.database import get_db
 from backend.models.core import Look, Service
 from backend.schemas.look import LookCreate, LookRead, LookUpdate
@@ -21,7 +22,12 @@ def get_look(look_id: int, db: Session = Depends(get_db)) -> Look:
     return look
 
 
-@router.post("/looks", response_model=LookRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/looks",
+    response_model=LookRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
+)
 def create_look(payload: LookCreate, db: Session = Depends(get_db)) -> Look:
     if payload.service_id is not None:
         service = db.get(Service, payload.service_id)
@@ -35,7 +41,7 @@ def create_look(payload: LookCreate, db: Session = Depends(get_db)) -> Look:
     return look
 
 
-@router.put("/looks/{look_id}", response_model=LookRead)
+@router.put("/looks/{look_id}", response_model=LookRead, dependencies=[Depends(require_admin)])
 def update_look(look_id: int, payload: LookUpdate, db: Session = Depends(get_db)) -> Look:
     look = db.get(Look, look_id)
     if look is None:

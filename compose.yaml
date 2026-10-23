@@ -1,0 +1,67 @@
+# Local Docker demo of Sethu's Studio: frontend on http://localhost:5175, API on http://localhost:8002.
+# Secrets come from backend/.env.docker (ignored by Git; copy backend/docker.env.example).
+# Optional overrides (shell or root .env): FRONTEND_PORT, BACKEND_PORT, VITE_STUDIO_WHATSAPP_NUMBER, BACKEND_ENV_FILE.
+name: sethus-studio
+
+x-backend: &backend
+  build:
+    context: ./backend
+  env_file:
+    - path: ${BACKEND_ENV_FILE:-./backend/.env.docker}
+      required: true
+  volumes:
+    - backend-data:/data
+
+services:
+  # One-off migration so schema changes run once, before the API starts (no migration races).
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: sqlite:////data/sethu_studio.db
+    restart: "no"
+
+  backend:
+    <<: *backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: sqlite:////data/sethu_studio.db
+      PORT: "8002"
+      RUN_MIGRATIONS: "false"
+      # The browser calls the API from the frontend's origin, so allow exactly that.
+      CORS_ORIGINS: http://localhost:${FRONTEND_PORT:-5175},http://127.0.0.1:${FRONTEND_PORT:-5175}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8002}:8002"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Must be reachable from the browser on your machine, not the Docker-only "backend" hostname.
+        VITE_API_BASE_URL: http://localhost:${BACKEND_PORT:-8002}/api
+        VITE_STUDIO_WHATSAPP_NUMBER: ${VITE_STUDIO_WHATSAPP_NUMBER:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5175}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  # Persistent SQLite data for the Docker demo, separate from backend/sethu_business_platform.db.
+  backend-data:

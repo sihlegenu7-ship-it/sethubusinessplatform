@@ -1,7 +1,10 @@
+import hmac
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel
 from jose import jwt
-from datetime import datetime, timedelta
+from pydantic import BaseModel
+
 from backend.config import get_settings
 
 router = APIRouter(prefix="/api", tags=["auth"])
@@ -19,17 +22,17 @@ class LoginResponse(BaseModel):
 
 @router.post("/admin/login", response_model=LoginResponse)
 def admin_login(payload: LoginRequest):
-    if payload.password != settings.admin_password:
+    if not hmac.compare_digest(payload.password.encode(), settings.admin_password.encode()):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid password"
         )
-    
-    expires = datetime.utcnow() + timedelta(minutes=settings.access_token_expire_minutes)
+
+    expires = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
     token = jwt.encode(
         {"exp": expires, "admin": True},
         settings.secret_key,
         algorithm=settings.algorithm
     )
-    
+
     return {"access_token": token, "token_type": "bearer"}

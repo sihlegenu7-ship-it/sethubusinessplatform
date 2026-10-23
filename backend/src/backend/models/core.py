@@ -15,7 +15,7 @@ class Customer(Base):
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     first_name: Mapped[str] = mapped_column(String(80), nullable=False)
     last_name: Mapped[str] = mapped_column(String(80), nullable=False)
-    phone: Mapped[str] = mapped_column(String(30), nullable=False, index=True)
+    phone: Mapped[str | None] = mapped_column(String(30), nullable=True, index=True)
     email: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -71,6 +71,7 @@ class Appointment(Base):
     reference: Mapped[str | None] = mapped_column(String(50), nullable=True, unique=True, index=True)
     customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"), nullable=False, index=True)
     service_id: Mapped[int] = mapped_column(ForeignKey("services.id"), nullable=False, index=True)
+    look_id: Mapped[int | None] = mapped_column(ForeignKey("looks.id"), nullable=True, index=True)
     appointment_date: Mapped[date] = mapped_column(Date, nullable=False)
     start_time: Mapped[time] = mapped_column(Time, nullable=False)
     status: Mapped[str] = mapped_column(String(20), default=AppointmentStatus.PENDING, nullable=False)
@@ -89,6 +90,7 @@ class Appointment(Base):
 
     customer: Mapped[Customer] = relationship(back_populates="appointments")
     service: Mapped[Service] = relationship(back_populates="appointments")
+    look: Mapped[Look | None] = relationship()
 
 
 class Look(Base):

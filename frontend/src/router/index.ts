@@ -52,7 +52,7 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, _from, next) => {
   const adminStore = useAdminStore()
   
   // Restore token from localStorage before checking auth state

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { getAppointments, updateAppointment, type Appointment } from '../services/api'
+import { ApiError, getAppointments, updateAppointment, type Appointment } from '../services/api'
 import { useAdminStore } from '../stores/adminStore'
 
 const router = useRouter()
@@ -13,10 +13,20 @@ const error = ref('')
 
 const statusOptions: Appointment['status'][] = ['pending', 'confirmed', 'completed', 'cancelled']
 
+// Returns true when the session has expired or been rejected and the user was sent to log in again.
+function handleAuthError(err: unknown): boolean {
+  if (err instanceof ApiError && err.status === 401) {
+    handleLogout()
+    return true
+  }
+  return false
+}
+
 async function loadAppointments() {
   try {
     appointments.value = await getAppointments()
   } catch (err) {
+    if (handleAuthError(err)) return
     error.value = err instanceof Error ? err.message : 'Unable to load appointments.'
   } finally {
     loading.value = false
@@ -32,6 +42,7 @@ async function changeStatus(appointmentId: number, status: Appointment['status']
     await updateAppointment(appointmentId, { status })
     await loadAppointments()
   } catch (err) {
+    if (handleAuthError(err)) return
     error.value = err instanceof Error ? err.message : 'Unable to update status.'
   }
 }
@@ -79,6 +90,9 @@ function handleLogout() {
               </v-list-item-title>
               <v-list-item-subtitle>
                 {{ appointment.service?.name }} • {{ formatDate(appointment.appointment_date) }} at {{ appointment.start_time }}
+              </v-list-item-subtitle>
+              <v-list-item-subtitle v-if="appointment.look" class="mt-1">
+                Look: {{ appointment.look.title }}
               </v-list-item-subtitle>
               <v-list-item-subtitle v-if="appointment.notes" class="mt-1">
                 Notes: {{ appointment.notes }}
